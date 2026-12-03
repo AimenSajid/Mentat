@@ -1,17 +1,33 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Landing from './pages/Landing.jsx'
 import Chat from './pages/Chat.jsx'
 
-export default function App() {
-  const [route, setRoute] = useState('landing')
+// DEV is replaced with false in production builds, so the sheet and its import drop out.
+const ComponentSheet = import.meta.env.DEV ? lazy(() => import('./dev/ComponentSheet.jsx')) : null
 
-  return (
-    <div className="grain min-h-screen bg-deep-900 text-sand font-body">
-      {route === 'landing' ? (
-        <Landing onStart={() => setRoute('chat')} />
-      ) : (
-        <Chat onBack={() => setRoute('landing')} />
-      )}
-    </div>
-  )
+// A hash route, so Back returns to Landing and a shared link can open Chat
+// without the Worker needing to serve extra paths.
+const onChat = () => window.location.hash === '#ask'
+
+export default function App() {
+  const [chat, setChat] = useState(onChat)
+
+  useEffect(() => {
+    const sync = () => setChat(onChat())
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+
+  const go = (toChat) => {
+    history.pushState(null, '', toChat ? '#ask' : window.location.pathname)
+    setChat(toChat)
+  }
+
+  if (ComponentSheet && window.location.pathname === '/design-lab/components') {
+    return <Suspense><ComponentSheet /></Suspense>
+  }
+
+  return chat
+    ? <Chat onBack={() => go(false)} />
+    : <Landing onStart={() => go(true)} />
 }

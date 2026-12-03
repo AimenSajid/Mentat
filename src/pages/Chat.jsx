@@ -1,53 +1,78 @@
 import { useEffect, useRef, useState } from 'react'
-import MessageBubble from '../components/MessageBubble.jsx'
+import Header from '../components/Header.jsx'
+import Composer from '../components/Composer.jsx'
+import { Greeting, Question, Answer, Thinking, ErrorNote } from '../components/Message.jsx'
 
 const GREETING =
-  'I am a Mentat of the Imperium. My memory is the archive, not my own — ' +
-  'ask, and I will compute.'
+  'I am a Mentat of the Imperium. My memory is the archive, not my own. ' +
+  'Ask, and I will compute.'
 
-// How many prior messages travel with each request. The whole transcript used
-// to be sent every turn, so cost grew with conversation length — and retrieved
-// passages will be riding along on top of this once RAG lands.
+const EXAMPLES = [
+  'Who was Zum Garon?',
+  'What is the Kwisatz Haderach?',
+  'Why do the Fremen guard their water?',
+]
+
+// How many prior messages travel with each request, so cost doesn't grow
+// with conversation length.
 const MAX_HISTORY = 10
 
 // Mirrors the cap enforced in worker/chat.js, which is the real check.
 const MAX_CHARS = 1000
+
+const STORAGE_KEY = 'mentat-chat'
+
+// The worker's 4xx messages are written for people; anything else may be a
+// raw status or stack detail, so it stays in the console.
+function errorMessage(status, serverError) {
+  if (status === 429) return 'Too many questions at once. Wait a moment, then try again.'
+  if (status < 500 && serverError) return serverError
+  return 'The archive could not be reached. Try again in a moment.'
+}
+
+function savedHistory() {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) ?? []
+  } catch {
+    return []
+  }
+}
 
 // Date.now() twice in one tick can collide and produce duplicate React keys.
 const newId = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
 
 export default function Chat({ onBack }) {
-  const [chatHistory, setChatHistory] = useState([
-    // `local` marks messages that exist for the UI only and are never sent to
-    // the model — the greeting is ours, not something it generated.
-    { id: newId(), role: 'assistant', content: GREETING, local: true },
-  ])
+  const [chatHistory, setChatHistory] = useState(savedHistory)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const listRef = useRef(null)
+  const inputRef = useRef(null)
+
+  // Not on touch screens, where focus would open the keyboard over the examples.
+  useEffect(() => {
+    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
-  }, [chatHistory, loading])
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory))
+  }, [chatHistory])
 
-  async function sendMessage() {
-    const userInput = input.trim()
-    if (!userInput || loading) return
+  // Scroll the page itself: scrolling the last message into view would leave
+  // it under the sticky composer.
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: still ? 'auto' : 'smooth' })
+  }, [chatHistory, loading, error])
 
-    setInput('')
+  // Sends a history whose last message is the user's question. Retry calls it
+  // again with the same history, so a failed question isn't duplicated.
+  async function request(history) {
     setError('')
-    const userMsg = { id: newId(), role: 'user', content: userInput }
-    const newChatHistory = [...chatHistory, userMsg]
-    setChatHistory(newChatHistory)
     setLoading(true)
 
-    // Send a bounded, trimmed slice: drop UI-only messages, keep the most
-    // recent MAX_HISTORY, and strip `id`/`local` so only role and content
-    // reach the model.
-    const forApi = newChatHistory
-      .filter((m) => !m.local)
+    // Only role and content reach the model.
+    const forApi = history
       .slice(-MAX_HISTORY)
       .map(({ role, content }) => ({ role, content }))
 
@@ -61,7 +86,8 @@ export default function Chat({ onBack }) {
       const data = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        throw new Error(data.error || `The archive returned ${response.status}.`)
+        console.error(`Chat request failed (${response.status}):`, data.error)
+        throw new Error(errorMessage(response.status, data.error))
       }
 
       setChatHistory((prev) => [
@@ -70,115 +96,54 @@ export default function Chat({ onBack }) {
           id: newId(),
           role: 'assistant',
           content: data.reply || 'The archives are silent. Ask again.',
-          // Which passages the answer was drawn from. Kept on the message so
-          // it stays attached to that specific reply as the log grows.
+          // Kept on the message so the sources stay attached to that reply.
           sources: data.sources ?? [],
         },
       ])
     } catch (err) {
-      // Previously this returned a string from the catch block, which went
-      // nowhere and left the user staring at nothing.
       console.error(err)
-      setError(err.message || 'The archive could not be reached.')
+      setError(err instanceof TypeError ? errorMessage(0) : err.message)
     } finally {
       setLoading(false)
     }
   }
 
-  const onKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      sendMessage()
-    }
+  function ask(question) {
+    if (!question.trim() || loading) return
+
+    const history = [...chatHistory, { id: newId(), role: 'user', content: question.trim() }]
+    setInput('')
+    setChatHistory(history)
+    request(history)
   }
 
   return (
-    // No .grain class here: App.jsx already applies it to the whole tree, and
-    // a second fixed overlay would double the texture.
-    <div className="min-h-screen bg-deep-900 flex flex-col">
-      <header className="relative z-10 flex items-center justify-between px-4 md:px-8 py-4 border-b border-spice/20 bg-deep-800/60 backdrop-blur">
-        <button
-          onClick={onBack}
-          className="font-body text-xs tracking-[0.2em] uppercase px-4 py-2 rounded-sm
-                     border border-sand-dim/30 text-sand-dim
-                     hover:border-spice/50 hover:text-spice transition"
-        >
-          ← Back
-        </button>
+    <div className="flex min-h-screen flex-col bg-canvas font-reading text-body text-ink">
+      <Header onHome={onBack} />
 
-        <span className="font-display text-sand tracking-[0.25em] text-sm md:text-base">
-          MENTAT
-        </span>
+      <main className="mx-auto w-full max-w-page flex-1 space-y-6 px-4 pb-12 pt-10">
+        <Greeting text={GREETING} examples={EXAMPLES} onPick={ask} />
 
-        <span className="font-body text-[10px] tracking-[0.25em] uppercase text-sand-dim/60 hidden sm:block">
-          Imperial Archive
-        </span>
-      </header>
-
-      <div ref={listRef} className="scroll-sand relative z-10 flex-1 overflow-y-auto px-4 md:px-8 py-8">
-        <div className="max-w-3xl mx-auto space-y-6">
-          {chatHistory.map((m) => (
-            <MessageBubble
-              key={m.id}
-              role={m.role}
-              content={m.content}
-              sources={m.sources}
-            />
-          ))}
-
-          {loading && (
-            <div className="font-body text-sm text-spice/80 flex items-center gap-3">
-              <span className="dots" aria-hidden="true">
-                <span></span><span></span><span></span>
-              </span>
-              Consulting the archives…
-            </div>
-          )}
-
-          {error && (
-            <p role="alert" className="font-body text-sm text-red-400/90 border border-red-500/30 bg-red-500/5 rounded-sm px-4 py-3">
-              {error}
-            </p>
+        <div aria-live="polite" className="space-y-6">
+          {chatHistory.map((m) =>
+            m.role === 'user'
+              ? <Question key={m.id}>{m.content}</Question>
+              : <Answer key={m.id} content={m.content} sources={m.sources} />
           )}
         </div>
-      </div>
 
-      <div className="relative z-10 px-4 md:px-8 py-5 border-t border-spice/20 bg-deep-800/60 backdrop-blur">
-        <div className="max-w-3xl mx-auto flex gap-3">
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            rows={1}
-            maxLength={MAX_CHARS}
-            aria-label="Your question"
-            placeholder="Ask of the Houses, Arrakis, the spice…"
-            className="font-body flex-1 resize-none rounded-sm px-4 py-3
-                       bg-deep-700/70 border border-sand-dim/25 text-sand
-                       placeholder-sand-dim/50
-                       focus:outline-none focus:border-spice/60 transition"
-          />
-          <button
-            onClick={sendMessage}
-            disabled={loading}
-            className="font-body px-7 rounded-sm border border-spice/50 text-spice
-                       uppercase tracking-[0.2em] text-xs
-                       hover:border-spice hover:text-spice-bright hover:shadow-spice
-                       disabled:opacity-40 disabled:hover:shadow-none
-                       transition"
-          >
-            Send
-          </button>
-        </div>
-        <div className="font-body max-w-3xl mx-auto mt-2 flex justify-between text-[11px]">
-          <span className="text-sand-dim/60">Enter to send · Shift+Enter for a new line</span>
-          {input.length > MAX_CHARS * 0.75 && (
-            <span className={input.length >= MAX_CHARS ? 'text-spice' : 'text-sand-dim/60'}>
-              {input.length} / {MAX_CHARS}
-            </span>
-          )}
-        </div>
-      </div>
+        {loading && <Thinking />}
+        {error && <ErrorNote message={error} onRetry={() => request(chatHistory)} />}
+      </main>
+
+      <Composer
+        value={input}
+        onChange={setInput}
+        onSubmit={() => ask(input)}
+        disabled={loading}
+        maxChars={MAX_CHARS}
+        inputRef={inputRef}
+      />
     </div>
   )
 }

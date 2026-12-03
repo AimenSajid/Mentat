@@ -204,10 +204,15 @@ src/
   main.jsx            React entry point
   App.jsx             Landing / chat routing
   pages/Landing.jsx   Title screen
-  pages/Chat.jsx      Chat log, input, history and length caps
+  pages/Chat.jsx      Chat log, history and length caps, retry
   components/
-    MessageBubble.jsx Message rendering and the source chips
-  styles.css          Tailwind directives, grain, heat haze
+    Message.jsx       Greeting, question, answer with margin sources, refusal
+    Composer.jsx      Question input and Ask button
+    Header.jsx        Wordmark and Home link
+    Button.jsx        Primary, secondary and quiet buttons
+  dev/
+    ComponentSheet.jsx  Dev-only component sheet at /design-lab/components
+  styles.css          Tailwind directives, focus ring, selection, scrollbar
 wrangler.toml         Worker config, assets, AI and Vectorize bindings
 ```
 

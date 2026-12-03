@@ -1,62 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+// Tokens for the Folio / Margin Notes design. DESIGN.md explains each one.
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      // Wide enough for the answer column plus its margin notes.
+      screens: { 'margin': '860px' },
+      maxWidth: { 'column': '38rem', 'page': '62rem', 'question': '85%' },
+      letterSpacing: { 'wordmark': '0.2em' },
+      fontSize: {
+        'greeting': ['1.75rem', { lineHeight: '1.3' }],
+        'body': ['1.1875rem', { lineHeight: '1.65' }],
+        'note': ['0.9375rem', { lineHeight: '1.5' }],
+        'hint': ['0.875rem', { lineHeight: '1.4' }],
+      },
       fontFamily: {
-        // Wide and monumental for the wordmark, closest free match to the
-        // film's title treatment. Barlow carries the body text.
+        'heading': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'reading': ['Spectral', 'Georgia', 'serif'],
+        // The wordmark only: wide and monumental, the closest free match to
+        // the film's title treatment.
         'display': ['Michroma', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        'body': ['Barlow', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // Night on Arrakis: warm-tinted blacks rather than neutral ones, so
-        // the whole surface reads as sand in shadow instead of empty space.
-        'deep': {
-          900: '#0b0907',
-          800: '#131009',
-          700: '#1d1710',
-          600: '#2a2016',
-        },
-        // Melange. The primary accent.
-        'spice': {
-          DEFAULT: '#e08b3c',
-          bright: '#f0a355',
-          deep: '#a8551c',
-        },
-        // Eyes of Ibad — the blue-within-blue of spice saturation. Used
-        // sparingly, and only for the user's own voice, so it stays striking.
-        'ibad': {
-          DEFAULT: '#4bb8e8',
-          deep: '#1d6f96',
-        },
-        'sand': {
-          DEFAULT: '#d9c8a9',
-          dim: '#8d8069',
-        },
-      },
-      boxShadow: {
-        'spice': '0 0 24px rgba(224, 139, 60, 0.28)',
-        'spice-lg': '0 0 44px rgba(224, 139, 60, 0.38)',
-        'ibad': '0 0 22px rgba(75, 184, 232, 0.26)',
-      },
-      backgroundImage: {
-        // Low sun over dunes, sitting behind the landing content.
-        'dunes': 'radial-gradient(120% 80% at 50% 118%, rgba(224,139,60,0.20) 0%, rgba(168,85,28,0.07) 42%, transparent 72%)',
+        'canvas': '#0f1114',
+        'surface': '#171a1f',
+        'rule': '#2f343b',
+        'ink': { DEFAULT: '#e3e7ec', muted: '#b2bac4', faint: '#96a0ab' },
+        'accent': { DEFAULT: '#6cbfe6', hover: '#8dcfee', on: '#08161d' },
+        'danger': '#ef9a9a',
       },
       keyframes: {
-        haze: {
-          '0%, 100%': { opacity: '0.5', transform: 'translateY(0)' },
-          '50%': { opacity: '0.85', transform: 'translateY(-6px)' },
-        },
-        rise: {
-          '0%': { opacity: '0', transform: 'translateY(12px)' },
+        enter: {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        breathe: {
+          '50%': { opacity: '0.55' },
         },
       },
       animation: {
-        haze: 'haze 7s ease-in-out infinite',
-        rise: 'rise 0.5s ease-out both',
+        enter: 'enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) both',
+        breathe: 'breathe 2.4s ease-in-out infinite',
       },
     },
   },

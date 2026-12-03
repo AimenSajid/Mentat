@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Mentat",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Ibad Blue" },
+      "canvas": { "role": "neutral", "displayName": "Night" },
+      "surface": { "role": "neutral", "displayName": "Slate" },
+      "rule": { "role": "neutral", "displayName": "Steel Rule" },
+      "ink": { "role": "neutral", "displayName": "Pale Steel" },
+      "ink-muted": { "role": "neutral", "displayName": "Muted Steel" },
+      "ink-faint": { "role": "neutral", "displayName": "Faint Steel" },
+      "danger": { "role": "semantic", "displayName": "Signal Rose" }
+    },
+    "typographyMeta": {
+      "wordmark": { "displayName": "Wordmark", "purpose": "MENTAT in the header only." },
+      "greeting": { "displayName": "Greeting", "purpose": "Greeting and section headings." },
+      "body": { "displayName": "Body", "purpose": "Answers, questions, input." },
+      "note": { "displayName": "Note", "purpose": "Margin notes, sources, errors." },
+      "hint": { "displayName": "Hint", "purpose": "Keyboard hint, character count." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "enter", "value": "0.3s cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "New question and answer fade in once." },
+      { "name": "breathe", "value": "2.4s ease-in-out infinite", "purpose": "Loading line only." }
+    ],
+    "breakpoints": [{ "name": "margin", "value": "860px" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button", "kind": "button", "refersTo": "button-primary",
+      "description": "Ask. The only filled control.",
+      "html": "<button class=\"ds-btn-primary\">Ask</button>",
+      "css": ".ds-btn-primary { min-height: 44px; padding: 0 20px; background: #6cbfe6; color: #08161d; border: 0; border-radius: 0; font: 500 1.1875rem Spectral, Georgia, serif; cursor: pointer; } .ds-btn-primary:hover { background: #8dcfee; } .ds-btn-primary:focus-visible { outline: 2px solid #6cbfe6; outline-offset: 3px; } .ds-btn-primary:disabled { opacity: .5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button", "kind": "button", "refersTo": "button-secondary",
+      "description": "Try again after an error.",
+      "html": "<button class=\"ds-btn-secondary\">Try again</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0 20px; background: transparent; color: #e3e7ec; border: 1px solid #2f343b; border-radius: 0; font: 1.1875rem Spectral, Georgia, serif; cursor: pointer; } .ds-btn-secondary:hover { border-color: #96a0ab; } .ds-btn-secondary:focus-visible { outline: 2px solid #6cbfe6; outline-offset: 3px; }"
+    },
+    {
+      "name": "Question", "kind": "custom", "refersTo": "question",
+      "description": "The user's question, right-aligned in the text column.",
+      "html": "<p class=\"ds-question\">Who was Zum Garon?</p>",
+      "css": ".ds-question { width: fit-content; margin-left: auto; padding: 10px 16px; background: #171a1f; border: 1px solid #2f343b; color: #e3e7ec; font: 1.1875rem/1.65 Spectral, Georgia, serif; }"
+    },
+    {
+      "name": "Margin Sources", "kind": "custom",
+      "description": "Ruled list of cited articles with similarity scores.",
+      "html": "<div class=\"ds-src\"><p>Drawn from</p><ol><li><span>Zum Garon</span><span>.82</span></li><li><span>Sardaukar</span><span>.61</span></li></ol></div>",
+      "css": ".ds-src { font: .9375rem/1.5 Spectral, Georgia, serif; color: #e3e7ec; max-width: 16rem; } .ds-src p { margin: 0 0 8px; font-style: italic; color: #b2bac4; } .ds-src ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid #2f343b; } .ds-src li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #2f343b; } .ds-src li span:last-child { color: #b2bac4; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Composer", "kind": "input", "refersTo": "composer-input",
+      "description": "Underlined question field with the Ask button.",
+      "html": "<div class=\"ds-composer\"><textarea rows=\"1\" placeholder=\"Ask the archive…\"></textarea><button>Ask</button></div>",
+      "css": ".ds-composer { display: flex; gap: 16px; align-items: end; } .ds-composer textarea { flex: 1; resize: none; min-height: 48px; padding: 10px 0; background: transparent; border: 0; border-bottom: 1px solid #96a0ab; color: #e3e7ec; font: 1.1875rem Spectral, Georgia, serif; } .ds-composer textarea::placeholder { font-style: italic; color: #96a0ab; } .ds-composer textarea:focus-visible { outline: 2px solid #6cbfe6; outline-offset: 3px; } .ds-composer button { min-height: 44px; padding: 0 20px; background: #6cbfe6; color: #08161d; border: 0; font: 500 1.1875rem Spectral, Georgia, serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Archive",
+    "overview": "Mentat reads like a volume from an archive with a scholar's notes in the margin. The Mentat's answer is set as plain reading text in a serif column; the articles it was drawn from sit beside it as a ruled margin note, with their similarity scores. Your question is the only boxed element, a small square note on the right, so the page still reads as a conversation.",
+    "keyCharacteristics": [
+      "Answers are text, not bubbles; only the question is boxed",
+      "Sources and scores always visible in the margin (below the answer under 860px)",
+      "An honest refusal gets its own margin note, \"Not in the archive\"",
+      "One accent, square corners, no shadows"
+    ],
+    "rules": [
+      { "name": "The One Blue Rule", "body": "The accent appears only on things you can act on. If it is not clickable or focused, it is not blue.", "section": "colors" },
+      { "name": "The No Tiny Caps Rule", "body": "Nothing below 0.875rem, and no letter-spaced uppercase labels; italics mark labels instead (\"Drawn from\").", "section": "typography" }
+    ],
+    "dos": [
+      "Do keep sources and scores visible on every answer.",
+      "Do keep the accent to actionable elements (The One Blue Rule).",
+      "Do use the global 2px blue focus ring; never remove outlines.",
+      "Do fade new messages in once (0.3s); nothing loops except the loading line."
+    ],
+    "donts": [
+      "Don't put answers in bubbles or cards.",
+      "Don't add glows, gradients, glass, shadows or rounded corners.",
+      "Don't use letter-spaced uppercase labels or text under 0.875rem.",
+      "Don't add a second accent colour or a tagline to the header."
+    ]
+  }
+}
