@@ -24,9 +24,10 @@ The name is the mechanism: in Dune, thinking machines are forbidden and Mentats 
 ## Capabilities and Constraints
 - Cloudflare Worker serves the React app and `/api/chat`; Workers AI (bge-small-en-v1.5 embeddings, llama-3.3-70b generation) and Vectorize. Free tier, no external keys.
 - Message length capped at 1,000 characters; last 10 messages sent as history; generation capped.
-- Matches below cosine 0.35 are dropped; an empty retrieval yields an honest refusal.
+- Matches below cosine 0.35 are dropped; an empty retrieval yields an honest refusal. The model also marks its own refusals, which return no sources so the UI shows "Not in the archive".
+- 10 questions per minute per IP; only user and assistant turns are accepted.
 - Each reply returns `sources` (article title + similarity score), possibly several chunks per article.
-- No accounts, no persistence: the conversation lives only in page state.
+- No accounts and no server-side storage: the conversation is kept in sessionStorage for the tab's life.
 
 ## Brand Commitments
 - Name: **Mentat**. The Mentat speaks in character: measured, precise, a little grave; never mentions being an AI.

@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 // Tokens for the Folio / Margin Notes design. DESIGN.md explains each one.
 export default {
-  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  content: ["./index.html", "./404.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       // Wide enough for the answer column plus its margin notes.

@@ -143,19 +143,22 @@ A square slate box with a hairline border, right-aligned to the text column, max
 Answer text in the column. Margin note: italic "Drawn from" with italic "match" above the score column, then a ruled list of article titles with scores right-aligned in tabular figures, formatted ".82". Each title links to its Fandom wiki article in a new tab, styled like the quiet button (blue, soft underline). Each article appears once, at its best score. New answers are announced through a polite live region.
 
 ### Refusal
-The answer in muted italic, and a margin note: bold "Not in the archive" then "No passage matched closely enough, so nothing was invented."
+Shown when the API returns no sources (the model marked its reply as a refusal, or nothing was retrieved). The answer in muted italic, and a margin note: bold "Not in the archive" then "The archive holds nothing on this, so nothing was invented."
 
 ### Composer
-Underlined field (no box) with an italic placeholder, the Ask button beside it, the keyboard hint below and a character count from 75% of the 1,000 limit.
+Underlined field (no box) with an italic placeholder, the Ask button beside it, the keyboard hint below and a character count from 75% of the 1,000 limit. The hint is hidden on touch screens and below 40rem of height. Sending while an answer is coming keeps the text and replaces the hint with "Still answering. Send again once the answer arrives."
 
 ### Navigation
 Header bar: MENTAT wordmark left, an underlined "Home" link right. Nothing else. Chat lives at `#ask`, so Back returns to Landing, and the conversation is kept in sessionStorage for the tab's life. On devices with a fine pointer the composer takes focus when Chat opens.
 
 ### Landing
-Left-aligned in the page container, vertically centred: the MENTAT wordmark large (Michroma, up to 4.5rem), the two-sentence statement in Cormorant Garamond with one sentence per line, a muted paragraph saying what Mentat does, the primary "Ask a question" button, and a footer crediting the Dune Fandom wiki (CC-BY-SA).
+Left-aligned in the page container, vertically centred: the MENTAT wordmark large (Michroma, up to 4.5rem), the two-sentence statement in Cormorant Garamond with one sentence per line, a muted paragraph saying what Mentat does, the primary "Ask a question" button, and a footer crediting the Dune Fandom wiki (CC-BY-SA) on the left and "Built by … · Source on GitHub" on the right (stacked on narrow screens).
+
+### Not found
+`404.html`: the small wordmark, "Not in the archive." in Cormorant, one muted line, and a blue "Go to Mentat" link, left-aligned like Landing.
 
 ### States
-- **Empty:** the greeting in Cormorant, three example questions as quiet buttons, and a margin note on how sources work.
+- **Empty:** the greeting in Cormorant, three example questions as quiet buttons, and a margin note on how sources work, ending in a link to the source code on its own line.
 - **Loading:** "Consulting the archive…" in faint italic, breathing slowly; static under reduced motion. Announced as a status.
 - **Error:** rose-bordered note with a plain message and a Try again button. Worker 4xx messages are shown as written; 429 says to wait; anything else says the archive could not be reached. Status codes stay in the console.
 

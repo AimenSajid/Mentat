@@ -1,3 +1,11 @@
+/* Self-hosted so the page needs no third-party origin; only the weights in use. */
+@import '@fontsource/michroma/400.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/spectral/400.css';
+@import '@fontsource/spectral/400-italic.css';
+@import '@fontsource/spectral/500.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

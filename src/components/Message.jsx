@@ -1,8 +1,11 @@
 import Button from './Button.jsx'
+import { REPO_URL } from '../links.js'
 
 // Answer text on the left, its notes in the margin on wide screens; the notes
 // drop below the text on narrow ones.
 const ENTRY = 'grid grid-cols-1 gap-x-14 gap-y-4 margin:grid-cols-[minmax(0,38rem)_minmax(0,1fr)]'
+
+const LINK = 'text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent'
 
 /**
  * Collapse the raw match list into one entry per article.
@@ -45,6 +48,7 @@ export function Greeting({ text, examples, onPick }) {
       <aside className="text-note text-ink-muted margin:pt-2">
         Each answer cites the wiki articles it was drawn from, with how closely each
         matched the question. When nothing matches, the Mentat says so.
+        <a href={REPO_URL} target="_blank" rel="noopener" className={`${LINK} mt-2 block w-fit`}>How it works, and the source code</a>
       </aside>
     </section>
   )
@@ -72,7 +76,7 @@ export function Answer({ content, sources }) {
         {refused ? (
           <p className="text-ink-muted">
             <b className="mb-1 block font-medium text-ink">Not in the archive</b>
-            No passage matched closely enough, so nothing was invented.
+            The archive holds nothing on this, so nothing was invented.
           </p>
         ) : (
           <>
@@ -83,7 +87,7 @@ export function Answer({ content, sources }) {
             <ol className="border-t border-rule">
               {cited.map(({ title, score }) => (
                 <li key={title} className="flex justify-between gap-3 border-b border-rule py-1 text-ink">
-                  <a href={wikiUrl(title)} target="_blank" rel="noopener" className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
+                  <a href={wikiUrl(title)} target="_blank" rel="noopener" className={LINK}>
                     {title}
                   </a>
                   <span className="tabular-nums lining-nums text-ink-muted">{formatScore(score)}</span>

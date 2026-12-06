@@ -56,9 +56,11 @@ admit when the archives are silent.
   their similarity scores
 - **Honest refusals** — passages below a relevance threshold are discarded
   rather than fed to the model as noise, and the prompt instructs it to say when
-  something is not recorded
-- **Bounded cost** — conversation history is capped, message length is capped
-  server-side, and generation is capped with `max_tokens`
+  something is not recorded. It marks those replies, and the API returns them
+  with no sources, so the page shows "Not in the archive" instead of citations
+- **Bounded cost** — each IP is limited to 10 questions a minute, conversation
+  history and message length are capped server-side, only user and assistant
+  turns are accepted, and generation is capped with `max_tokens`
 
 ## Architecture
 
@@ -200,6 +202,9 @@ worker/
 scripts/
   build-index.mjs     One-time: chunk, embed, write NDJSON for Vectorize
   extract-wiki.mjs    One-time: pull lead sections from a Fandom wiki
+public/
+  _headers            Security headers for the static assets
+  og.png              Link-preview image
 src/
   main.jsx            React entry point
   App.jsx             Landing / chat routing
@@ -212,8 +217,10 @@ src/
     Button.jsx        Primary, secondary and quiet buttons
   dev/
     ComponentSheet.jsx  Dev-only component sheet at /design-lab/components
-  styles.css          Tailwind directives, focus ring, selection, scrollbar
-wrangler.toml         Worker config, assets, AI and Vectorize bindings
+  links.js            Repository and author links
+  styles.css          Self-hosted fonts, Tailwind directives, focus ring
+404.html              Page for unknown paths
+wrangler.toml         Worker config, assets, AI, Vectorize and rate-limit bindings
 ```
 
 `dune.json` and the generated `vectors-*.ndjson` are gitignored — they are build

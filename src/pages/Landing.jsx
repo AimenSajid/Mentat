@@ -1,4 +1,7 @@
 import Button from '../components/Button.jsx'
+import { AUTHOR_URL, REPO_URL } from '../links.js'
+
+const LINK = 'underline underline-offset-4 hover:text-ink'
 
 export default function Landing({ onStart }) {
   return (
@@ -20,12 +23,17 @@ export default function Landing({ onStart }) {
         <Button className="mt-10 self-start" onClick={onStart}>Ask a question</Button>
       </main>
 
-      <footer className="mx-auto w-full max-w-page px-4 pb-6 text-hint text-ink-faint">
-        Lore from the{' '}
-        <a href="https://dune.fandom.com" target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-ink">
-          Dune Fandom wiki
-        </a>
-        , licensed CC-BY-SA.
+      <footer className="mx-auto flex w-full max-w-page flex-wrap justify-between gap-x-6 gap-y-2 px-4 pb-6 text-hint text-ink-faint">
+        <p>
+          Lore from the{' '}
+          <a href="https://dune.fandom.com" target="_blank" rel="noopener" className={LINK}>Dune Fandom wiki</a>
+          , licensed CC-BY-SA.
+        </p>
+        <p>
+          Built by <a href={AUTHOR_URL} target="_blank" rel="noopener" className={LINK}>Aimen Sajid</a>
+          {' · '}
+          <a href={REPO_URL} target="_blank" rel="noopener" className={LINK}>Source on GitHub</a>
+        </p>
       </footer>
     </div>
   )

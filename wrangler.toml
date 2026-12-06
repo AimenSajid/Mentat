@@ -7,12 +7,12 @@ compatibility_date = "2026-08-17"
 # unreachable.
 workers_dev = true
 
-# The built React app. not_found_handling sends unmatched paths to index.html
-# so client-side routing and page refreshes resolve instead of 404ing.
+# The built React app. Chat lives at /#ask, so the only page is /; any other
+# path gets dist/404.html with a real 404 status.
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
+not_found_handling = "404-page"
 
 # Workers AI: embeddings for retrieval, and generation.
 #
@@ -33,3 +33,10 @@ remote = true
 binding = "VECTORIZE"
 index_name = "dune-lore"
 remote = true
+
+# Per-IP limit on /api/chat, so a script can't drain the Workers AI allowance
+# for every visitor. namespace_id is any integer unique within the account.
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

@@ -111,7 +111,10 @@ export default function Chat({ onBack }) {
   function ask(question) {
     if (!question.trim() || loading) return
 
-    const history = [...chatHistory, { id: newId(), role: 'user', content: question.trim() }]
+    // A question that failed and wasn't retried would reach the model as a
+    // second user turn in a row, so it gives way to the new one.
+    const kept = chatHistory.at(-1)?.role === 'user' ? chatHistory.slice(0, -1) : chatHistory
+    const history = [...kept, { id: newId(), role: 'user', content: question.trim() }]
     setInput('')
     setChatHistory(history)
     request(history)

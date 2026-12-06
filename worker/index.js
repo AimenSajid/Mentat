@@ -23,8 +23,8 @@ export default {
       return handleChat(request, env)
     }
 
-    // Anything else is a static asset. not_found_handling in wrangler.toml
-    // falls back to index.html so client-side routes and refreshes work.
+    // Anything else is a static asset; unknown paths get dist/404.html
+    // (not_found_handling in wrangler.toml).
     return env.ASSETS.fetch(request)
   },
 }
